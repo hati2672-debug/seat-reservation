@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reservation Confirmed</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <style>
+    :root{
+      --grad: radial-gradient(1200px 600px at 10% 10%, #e9d5ff 0, #dbeafe 35%, #ecfeff 70%, #ffffff 100%);
+      --ink:#0f172a; --muted:#475569; --ok:#16a34a; --ring:#c7d2fe;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      min-height:100vh; background: var(--grad); display:flex; align-items:center; justify-content:center; padding: 36px;
+      color:var(--ink); overflow-x:hidden;
+    }
+    .wrap{ width:min(100%, 860px); position:relative }
+    .card{
+      background:#fff; border:1px solid #e5e7eb; border-radius:20px; padding:24px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.08);
+      position:relative; overflow:hidden;
+    }
+    .head{ display:flex; align-items:center; gap:12px; margin-bottom:14px }
+    .tick{
+      width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+      background: #dcfce7; color:#16a34a; font-size:24px; border:1px solid #bbf7d0;
+      animation: pop .4s ease-out;
+    }
+    @keyframes pop{0%{transform:scale(.6);opacity:.4} 100%{transform:scale(1);opacity:1}}
+    h2{margin:0; font-size:22px}
+    .meta{color:var(--muted); font-size:14px; margin-bottom:14px}
+    .grid{ display:grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap:12px; }
+    .item{ border:1px solid #e5e7eb; border-radius:14px; padding:14px; background:#fafafa }
+    .label{ font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:.06em }
+    .value{ font-weight:800; margin-top:4px; font-size:16px }
+    .badge{ display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; font-weight:800; border:1px solid #fda4af; background:#fff1f2; color:#be123c }
+    .actions{ margin-top:18px; display:flex; gap:10px; flex-wrap:wrap }
+    .btn{ padding:12px 16px; border-radius:12px; border:1px solid #e5e7eb; background:#fff; font-weight:800; cursor:pointer }
+    .btn:hover{ background:#f8fafc; border-color:#c7d2fe }
+    .btn.primary{ background:#111827; color:#fff; border-color:#111827 }
+    .btn.primary:hover{ filter:brightness(.95) }
+    .note{ margin-top:12px; color:#334155 }
+    .confetti{ position:absolute; inset:0; pointer-events:none; overflow:hidden }
+    .c{ position:absolute; width:10px; height:10px; background:#fde68a; animation: fall 1.6s linear forwards; opacity:.9; transform: rotate(0deg) }
+    .c.v2{ background:#a7f3d0 } .c.v3{ background:#bfdbfe } .c.v4{ background:#fbcfe8 } .c.v5{ background:#fecaca }
+    @keyframes fall{ 0%{ transform: translateY(-20px) rotate(0); opacity:1 } 100%{ transform: translateY(500px) rotate(480deg); opacity:0 } }
+    @media (max-width: 700px){ .grid{ grid-template-columns: 1fr } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <div class="tick">✓</div>
+        <div>
+          <h2>Reservation Confirmed</h2>
+          <div class="meta">Your seats have been locked. Save or print this receipt.</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="item">
+          <div class="label">Booking ID</div>
+          <div class="value" id="bid">—</div>
+        </div>
+        <div class="item">
+          <div class="label">Program</div>
+          <div class="value"><span class="badge" id="program">—</span></div>
+        </div>
+        <div class="item">
+          <div class="label">Room</div>
+          <div class="value" id="room">—</div>
+        </div>
+        <div class="item">
+          <div class="label">Seats</div>
+          <div class="value" id="seats">—</div>
+        </div>
+        <div class="item">
+          <div class="label">Date & Time</div>
+          <div class="value" id="dt">—</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="window.location.href='index.html'">Book Another</button>
+        <button class="btn primary" onclick="(window.print ? window.print() : alert('Use the browser menu to print'))">Print / Save PDF</button>
+      </div>
+
+      <div class="note">Pro tip: You can bookmark this page to revisit the receipt later (data is in the URL).</div>
+
+      <div class="confetti" id="confetti"></div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+    const p = new URLSearchParams(location.search);
+    const program = p.get('program') || '—';
+    const room = p.get('room') || '—';
+    const seats = p.get('seats') || '—';
+
+    function genId(){
+      const t = Date.now().toString(36).toUpperCase();
+      const r = Math.random().toString(36).slice(2,6).toUpperCase();
+      return `BK-${t}-${r}`;
+    }
+    document.getElementById('program').textContent = program;
+    document.getElementById('room').textContent = room;
+    document.getElementById('seats').textContent = seats;
+    document.getElementById('dt').textContent = new Date().toLocaleString();
+    document.getElementById('bid').textContent = genId();
+
+    const conf = document.getElementById('confetti');
+    const colors = ['','v2','v3','v4','v5'];
+    for(let i=0;i<80;i++){
+      const span = document.createElement('span');
+      span.className = 'c ' + colors[(Math.random()*colors.length)|0];
+      span.style.left = (Math.random()*100)+'%';
+      span.style.animationDelay = (Math.random()*0.8)+'s';
+      span.style.width = span.style.height = (6 + Math.random()*10) + 'px';
+      conf.appendChild(span);
+    }
+  </script>
+</body>
+</html>

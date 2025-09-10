@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Select Program & Room</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <style>
+    :root{
+      --bg: linear-gradient(135deg,#f8f9ff,#f0fff7);
+      --primary:#2563eb;
+      --accent:#10b981;
+      --ink:#0f172a;
+      --muted:#64748b;
+      --card:#ffffff;
+      --ring:#dbeafe;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: var(--bg); color: var(--ink);
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding: 32px;
+    }
+    .wrap{width:min(100%,1000px)}
+    h1{margin:0 0 8px; font-size:32px}
+    .sub{color:var(--muted); margin-bottom:24px}
+    .grid{display:grid; grid-template-columns: repeat(3,1fr); gap:16px;}
+    .card{
+      background:var(--card); border:1px solid #e5e7eb; border-radius:16px; padding:20px; cursor:pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,.05);
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .card:hover{ transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.08); border-color: var(--ring); }
+    .head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+    .badge{background:#eef2ff; color:#4f46e5; font-weight:700; border-radius:999px; padding:6px 10px; font-size:12px}
+    .rooms{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .room-btn{
+      padding:8px 10px; border:1px dashed #d1d5db; border-radius:10px; background:#f9fafb; font-weight:600; font-size:13px; cursor:pointer;
+    }
+    .footer{margin-top:18px; color:var(--muted); font-size:13px}
+    .pill{background:#ecfeff; color:#0891b2; border:1px solid #a5f3fc; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700}
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Seat Reservation</h1>
+    <div class="sub">Pick your <span class="pill">Program</span> and then choose a <span class="pill">Room</span>.</div>
+
+    <div class="grid">
+      <!-- PGDM1 -->
+      <div class="card" data-prog="PGDM1">
+        <div class="head">
+          <div>
+            <div style="font-size:18px;font-weight:800">PGDM 1</div>
+            <div style="font-size:13px;color:#64748b">Morning cohort</div>
+          </div>
+          <div class="badge">PGDM</div>
+        </div>
+        <div class="rooms">
+          <button class="room-btn" data-room="A16">Room A-16</button>
+          <button class="room-btn" data-room="A24">Room A-24</button>
+          <button class="room-btn" data-room="A25">Room A-25</button>
+          <button class="room-btn" data-room="A33">Room A-33</button>
+        </div>
+        <div class="footer">Based on your selection we’ll build the seat map.</div>
+      </div>
+
+      <!-- PGDM2 -->
+      <div class="card" data-prog="PGDM2">
+        <div class="head">
+          <div>
+            <div style="font-size:18px;font-weight:800">PGDM 2</div>
+            <div style="font-size:13px;color:#64748b">Evening cohort</div>
+          </div>
+          <div class="badge" style="background:#ecfdf5;color:#10b981">PGDM</div>
+        </div>
+        <div class="rooms">
+          <button class="room-btn" data-room="B24">Room B-24</button>
+          <button class="room-btn" data-room="B25">Room B-25</button>
+          <button class="room-btn" data-room="B16">Room B-16</button>
+        </div>
+        <div class="footer">Same cinema-style layout across rooms.</div>
+      </div>
+
+      <!-- PGPM -->
+      <div class="card" data-prog="PGPM">
+        <div class="head">
+          <div>
+            <div style="font-size:18px;font-weight:800">PGPM</div>
+            <div style="font-size:13px;color:#64748b">One-year program</div>
+          </div>
+          <div class="badge" style="background:#fff7ed;color:#f97316">PGPM</div>
+        </div>
+        <div class="rooms">
+          <button class="room-btn" data-room="B14">Room B-14</button>
+          <button class="room-btn" data-room="B15">Room B-15</button>
+        </div>
+        <div class="footer">Pick your room to continue.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+    document.querySelectorAll('.room-btn').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const room = e.currentTarget.dataset.room;
+        const prog = e.currentTarget.closest('.card').dataset.prog;
+        const url = new URL('seats.html', location.href);
+        url.searchParams.set('program', prog);
+        url.searchParams.set('room', room);
+        location.href = url.toString();
+      });
+    });
+  </script>
+</body>
+</html>
